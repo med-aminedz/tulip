@@ -327,7 +327,7 @@
       const isPortrait = w < usableH;
       const availableW = Math.max(280, w - Math.abs(shiftX) * 1.65);
       const baseH = isPortrait
-        ? Math.min(usableH * 0.76, w * (this.config.arrangement === 'bouquet' ? 0.96 : 1.18))
+        ? Math.min(usableH * 0.75, w * (this.config.arrangement === 'bouquet' ? 0.96 : 1.09))
         : Math.min(usableH * 0.81, availableW * (this.config.arrangement === 'bouquet' ? 0.95 : 1.18));
       const baseY = isPortrait ? usableH * 0.925 : usableH * 0.915;
 
