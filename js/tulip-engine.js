@@ -78,6 +78,7 @@
         showGuides: false,
         showMotes: true,
         stageShiftX: 0, // Optical horizontal centering offset when UI panel is open
+        stageBottomReserve: 0, // Bottom clearance on mobile portrait screens
       };
 
       // Smoothly interpolated live parameters
@@ -89,6 +90,7 @@
       this.smoothBloom = this.config.bloom;
       this.smoothWind = this.config.wind;
       this.smoothShiftX = 0;
+      this.smoothBottomReserve = 0;
 
       // Pointer interaction (subtle living physics)
       this.pointer = { x: 0, y: 0, active: false, smoothX: 0, smoothY: 0 };
@@ -213,21 +215,11 @@
     }
 
     _getPhaseInfo() {
-      const t = this.drawElapsed;
-      const progress = clamp(t / this.drawDuration, 0, 1);
-      if (t < 1.15) {
-        return { key: 'sketch', label: 'تخطيط النسب الهندسية...', progress };
+      const progress = clamp(this.drawElapsed / this.drawDuration, 0, 1);
+      if (progress < 1) {
+        return { key: 'drawing', label: 'جارٍ الرسم...', progress };
       }
-      if (t < 2.55) {
-        return { key: 'foliage', label: 'رسم الساق والأوراق الملتفّة...', progress };
-      }
-      if (t < 4.55) {
-        return { key: 'petals', label: 'تشكيل الكأس وتظليل البتلات...', progress };
-      }
-      if (t < this.drawDuration) {
-        return { key: 'details', label: 'إضافة العروق والإضاءة وقطرات الندى...', progress };
-      }
-      return { key: 'complete', label: 'لوحة مكتملة • حرّك المؤشر للتفاعل', progress: 1 };
+      return { key: 'complete', label: 'مكتمل', progress: 1 };
     }
 
     _emitPhase() {
@@ -262,6 +254,7 @@
       this.smoothBloom += (this.config.bloom - this.smoothBloom) * damp;
       this.smoothWind += (this.config.wind - this.smoothWind) * damp;
       this.smoothShiftX += (this.config.stageShiftX - this.smoothShiftX) * (1 - Math.exp(-dt * 5.0));
+      this.smoothBottomReserve += (this.config.stageBottomReserve - this.smoothBottomReserve) * (1 - Math.exp(-dt * 6.0));
 
       // Pointer damping
       const pTargetX = this.pointer.active ? this.pointer.x : 0;
@@ -328,13 +321,18 @@
       const pPetals = clamp((t - 2.1) / 2.45, 0, 1);
       const pDetails = smoothstep(3.8, 5.4, t);
 
-      // Calculate harmonious scene sizing
-      const availableW = Math.max(300, w - Math.abs(shiftX) * 1.65);
-      const baseH = Math.min(h * 0.81, availableW * (this.config.arrangement === 'bouquet' ? 0.95 : 1.18));
-      const baseY = h * 0.915;
+      // Calculate harmonious scene sizing (desktop landscape & mobile portrait aware)
+      const bottomReserve = isExport ? 0 : this.smoothBottomReserve;
+      const usableH = Math.max(260, h - bottomReserve);
+      const isPortrait = w < usableH;
+      const availableW = Math.max(280, w - Math.abs(shiftX) * 1.65);
+      const baseH = isPortrait
+        ? Math.min(usableH * 0.76, w * (this.config.arrangement === 'bouquet' ? 0.96 : 1.18))
+        : Math.min(usableH * 0.81, availableW * (this.config.arrangement === 'bouquet' ? 0.95 : 1.18));
+      const baseY = isPortrait ? usableH * 0.925 : usableH * 0.915;
 
       // Build tulip specimen specs
-      const specimens = this._getSpecimens(centerX, baseY, baseH);
+      const specimens = this._getSpecimens(centerX, baseY, baseH, isPortrait);
 
       // 2. Optional subtle golden-ratio architectural construction blueprint behind hero
       if (pGuide > 0.01) {
@@ -389,7 +387,7 @@
       ctx.restore();
     }
 
-    _getSpecimens(centerX, baseY, H) {
+    _getSpecimens(centerX, baseY, H, isPortrait) {
       const windAmp = this.smoothWind * 0.055;
       const pointerPull = this.pointer.smoothX * 0.042;
       const liveBloom = clamp(this.smoothBloom + this.bloomPulse * 0.14, 0, 1);
@@ -403,14 +401,15 @@
 
       if (this.config.arrangement === 'bouquet') {
         const bH = H * 0.94;
+        const sideLean = isPortrait ? 0.27 : 0.34;
         return [
           {
             baseX: centerX - bH * 0.036,
             baseY: baseY + bH * 0.012,
             H: bH * 0.90,
             headScale: 0.90,
-            naturalLean: -0.34,
-            sCurve: -0.055,
+            naturalLean: -sideLean,
+            sCurve: -0.05,
             bloom: clamp(liveBloom - 0.16, 0.05, 0.95),
             sway: computeWind(1.3),
             brightness: 0.87,
@@ -424,8 +423,8 @@
             baseY: baseY + bH * 0.014,
             H: bH * 0.81,
             headScale: 0.87,
-            naturalLean: 0.36,
-            sCurve: 0.052,
+            naturalLean: sideLean + 0.02,
+            sCurve: 0.05,
             bloom: clamp(liveBloom + 0.12, 0.08, 1.0),
             sway: computeWind(2.7),
             brightness: 0.91,
@@ -439,8 +438,8 @@
             baseY: baseY,
             H: bH * 1.0,
             headScale: 1.0,
-            naturalLean: 0.028,
-            sCurve: -0.036,
+            naturalLean: 0.022,
+            sCurve: -0.034,
             bloom: liveBloom,
             sway: computeWind(0.0),
             brightness: 1.0,
@@ -458,8 +457,8 @@
           baseY: baseY,
           H: H,
           headScale: 1.0,
-          naturalLean: 0.062,
-          sCurve: -0.048,
+          naturalLean: isPortrait ? 0.038 : 0.062,
+          sCurve: isPortrait ? -0.038 : -0.048,
           bloom: liveBloom,
           sway: computeWind(0.0),
           brightness: 1.0,
@@ -529,11 +528,18 @@
         ctx.fillRect(0, 0, w, h);
 
         // Subtle warm studio floor falloff
-        const floorGrad = ctx.createLinearGradient(0, h * 0.82, 0, h);
+        const floorGrad = ctx.createLinearGradient(0, h * 0.80, 0, h);
         floorGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        floorGrad.addColorStop(1, 'rgba(2,3,6,0.55)');
+        floorGrad.addColorStop(1, 'rgba(2,3,6,0.62)');
         ctx.fillStyle = floorGrad;
-        ctx.fillRect(0, h * 0.82, w, h * 0.18);
+        ctx.fillRect(0, h * 0.80, w, h * 0.20);
+
+        // Gentle photographic edge vignette
+        const vig = ctx.createRadialGradient(centerX, h * 0.45, Math.min(w, h) * 0.28, centerX, h * 0.48, Math.max(w, h) * 0.85);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(2,3,6,0.34)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
       }
     }
 
@@ -812,7 +818,8 @@
         // Natural taper from plump base to slender neck, slight flare right at receptacle
         const flare = u > 0.9 ? smoothstep(0.9, 1.0, u) * 0.0045 * H : 0;
         const tipPinch = i === steps && progress < 0.99 ? 0.55 : 1.0;
-        const halfW = (H * (0.0145 - u * 0.0042) + flare) * tipPinch;
+        const basePinch = i === 0 ? 0.82 : 1.0;
+        const halfW = (H * (0.0145 - u * 0.0042) + flare) * tipPinch * basePinch;
 
         spinePts.push(p);
         leftPts.push({ x: p.x + t.nx * halfW, y: p.y + t.ny * halfW });
@@ -833,6 +840,7 @@
       for (let i = rightPts.length - 2; i >= 0; i--) {
         ctx.lineTo(rightPts[i].x, rightPts[i].y);
       }
+      ctx.quadraticCurveTo(spinePts[0].x, spinePts[0].y + H * 0.005, leftPts[0].x, leftPts[0].y);
       ctx.closePath();
 
       const midIdx = Math.floor(steps * 0.5);
@@ -888,8 +896,8 @@
         ctx.clip();
         const basePt = spinePts[0];
         const vertGrad = ctx.createLinearGradient(basePt.x, basePt.y, topCenter.x, topCenter.y);
-        vertGrad.addColorStop(0, P.rgba(foliage.shadow, 0.52));
-        vertGrad.addColorStop(0.25, 'rgba(0,0,0,0)');
+        vertGrad.addColorStop(0, P.rgba(foliage.shadow, 0.72));
+        vertGrad.addColorStop(0.18, 'rgba(0,0,0,0)');
         vertGrad.addColorStop(0.84, 'rgba(0,0,0,0)');
         vertGrad.addColorStop(1, P.rgba(pal.stemTint, 0.42));
         ctx.fillStyle = vertGrad;
@@ -2096,7 +2104,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = theme === 'parchment' ? 'rgba(54, 44, 34, 0.78)' : 'rgba(242, 234, 222, 0.78)';
       ctx.font = `600 ${Math.round(h * 0.026)}px "Amiri", Georgia, serif`;
-      ctx.fillText(`زهرة التوليب • ${pal.nameAr}`, w - pad, h - pad - h * 0.026);
+      ctx.fillText(`توليب • ${pal.nameAr}`, w - pad, h - pad - h * 0.026);
 
       ctx.fillStyle = theme === 'parchment' ? 'rgba(92, 76, 58, 0.62)' : 'rgba(210, 198, 180, 0.55)';
       ctx.font = `italic ${Math.round(h * 0.017)}px "Amiri", Georgia, serif`;

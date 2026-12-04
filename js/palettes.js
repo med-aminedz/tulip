@@ -32,7 +32,8 @@
   const RAW_CULTIVARS = {
     crimson: {
       id: 'crimson',
-      nameAr: 'الملكي القرمزي',
+      nameAr: 'أحمر قرمزي',
+      shortAr: 'أحمر',
       botanical: "Tulipa 'Crimson Velvet'",
       uiAccent: '#d61f42',
       swatch: ['#59091f', '#d61f42', '#ff828f'],
@@ -57,7 +58,8 @@
     },
     rembrandt: {
       id: 'rembrandt',
-      nameAr: 'لهب رامبرانت',
+      nameAr: 'رامبرانت',
+      shortAr: 'رامبرانت',
       botanical: "Tulipa 'Semper Augustus'",
       uiAccent: '#b81d3d',
       swatch: ['#a61434', '#f7ebd9', '#e63956'],
@@ -82,7 +84,8 @@
     },
     golden: {
       id: 'golden',
-      nameAr: 'الذهبي الشمسي',
+      nameAr: 'أصفر ذهبي',
+      shortAr: 'أصفر',
       botanical: "Tulipa 'Golden Apeldoorn'",
       uiAccent: '#d47c06',
       swatch: ['#9e3a04', '#f29f05', '#ffe97d'],
@@ -107,7 +110,8 @@
     },
     twilight: {
       id: 'twilight',
-      nameAr: 'سحر الشفق',
+      nameAr: 'بنفسجي داكن',
+      shortAr: 'بنفسجي',
       botanical: "Tulipa 'Queen of Night'",
       uiAccent: '#822db8',
       swatch: ['#240938', '#792ba8', '#e1a8ff'],
@@ -132,7 +136,8 @@
     },
     blush: {
       id: 'blush',
-      nameAr: 'وردة الفجر',
+      nameAr: 'وردي ناعم',
+      shortAr: 'وردي',
       botanical: "Tulipa 'Angelique Blush'",
       uiAccent: '#c44d73',
       swatch: ['#c95d7e', '#f4abc0', '#fff2f5'],
@@ -185,6 +190,7 @@
     const parsed = {
       id: raw.id,
       nameAr: raw.nameAr,
+      shortAr: raw.shortAr,
       botanical: raw.botanical,
       uiAccent: raw.uiAccent,
       swatch: raw.swatch,
@@ -223,6 +229,7 @@
     const out = {
       id: p.id,
       nameAr: p.nameAr,
+      shortAr: p.shortAr,
       botanical: p.botanical,
       flameStrength: p.flameStrength,
     };
@@ -236,6 +243,7 @@
     const out = {
       id: to.id,
       nameAr: to.nameAr,
+      shortAr: to.shortAr,
       botanical: to.botanical,
       flameStrength: lerp(from.flameStrength, to.flameStrength, t),
     };

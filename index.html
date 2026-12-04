@@ -2,59 +2,57 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مرسم التوليب — لوحة نباتية تفاعلية | Tulip Botanical Atelier</title>
-  <meta name="description" content="صفحة ويب فنية تفاعلية ترسم زهرة التوليب بشكل احترافي ثلاثي الأبعاد مع أنماط رسم متعددة وتأثيرات إضاءة ونسيم حيّ." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>توليب</title>
+  <meta name="description" content="رسم تفاعلي لزهرة التوليب" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-theme="dark">
-  <!-- Interactive Full-Viewport Botanical Canvas -->
+  <!-- Full-Viewport Interactive Canvas -->
   <main class="stage" id="stage">
-    <canvas id="tulipCanvas" aria-label="لوحة فنية تفاعلية لرسم زهرة التوليب"></canvas>
+    <canvas id="tulipCanvas" aria-label="رسم تفاعلي لزهرة التوليب"></canvas>
   </main>
 
-  <!-- Top-Right Museum Nameplate (RTL) -->
+  <!-- Top-Right Minimal Identity (RTL) -->
   <header class="nameplate ui-chrome" id="nameplate">
-    <div class="nameplate-eyebrow">
-      <span class="eyebrow-dot" aria-hidden="true"></span>
-      <span>المرسم النباتي الرقمي</span>
-    </div>
-    <h1 class="nameplate-title">زهرة التوليب</h1>
-    <p class="nameplate-latin" id="cultivarLatin">Tulipa 'Crimson Velvet'</p>
+    <h1 class="brand-title">توليب</h1>
+    <p class="brand-sub" id="cultivarLabel">أحمر قرمزي</p>
 
-    <div class="phase-pill" id="phasePill" role="status" aria-live="polite">
-      <span class="phase-indicator" id="phaseDot"></span>
-      <span class="phase-text" id="phaseText">جارٍ تخطيط النسب الهندسية...</span>
-      <div class="phase-bar" aria-hidden="true">
-        <div class="phase-bar-fill" id="phaseBarFill"></div>
+    <div class="draw-progress" id="drawProgress" role="status" aria-live="polite">
+      <div class="draw-progress-meta">
+        <span>جارٍ الرسم</span>
+        <span class="draw-percent" id="drawPercent">0%</span>
+      </div>
+      <div class="draw-track" aria-hidden="true">
+        <div class="draw-track-fill" id="drawBarFill"></div>
       </div>
     </div>
   </header>
 
-  <!-- Top-Left Quick Actions Toolbar (RTL) -->
-  <nav class="toolbar ui-chrome" aria-label="إجراءات سريعة">
-    <button type="button" class="action-btn action-primary" id="btnReplay" title="إعادة رسم الزهرة من البداية (R)">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Top-Left Clean Action Toolbar (RTL) -->
+  <nav class="toolbar ui-chrome" id="toolbar" aria-label="إجراءات">
+    <button type="button" class="action-btn action-primary" id="btnReplay" title="إعادة الرسم (R)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
         <path d="M3 3v5h5" />
       </svg>
-      <span>إعادة الرسم</span>
+      <span class="btn-label">إعادة الرسم</span>
     </button>
 
-    <button type="button" class="action-btn" id="btnExport" title="حفظ اللوحة بصيغة PNG عالية الدقة (S)">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="action-btn" id="btnExport" title="حفظ الصورة (S)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <polyline points="7 10 12 15 17 10" />
         <line x1="12" y1="15" x2="12" y2="3" />
       </svg>
-      <span class="btn-label">حفظ PNG</span>
+      <span class="btn-label">حفظ</span>
     </button>
 
-    <button type="button" class="action-btn icon-only" id="btnGallery" title="وضع العرض السينمائي (G)" aria-label="وضع العرض السينمائي">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="action-btn icon-only" id="btnGallery" title="عرض كامل (G)" aria-label="عرض كامل">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="15 3 21 3 21 9" />
         <polyline points="9 21 3 21 3 15" />
         <line x1="21" y1="3" x2="14" y2="10" />
@@ -62,8 +60,8 @@
       </svg>
     </button>
 
-    <button type="button" class="action-btn icon-only is-active" id="btnTogglePanel" title="إظهار أو إخفاء لوحة التحكم" aria-label="إظهار أو إخفاء لوحة التحكم" aria-expanded="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="action-btn icon-only desktop-only is-active" id="btnTogglePanel" title="تخصيص" aria-label="إظهار أو إخفاء التخصيص" aria-expanded="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="4" y1="6" x2="20" y2="6" />
         <line x1="4" y1="12" x2="20" y2="12" />
         <line x1="4" y1="18" x2="20" y2="18" />
@@ -74,9 +72,9 @@
     </button>
   </nav>
 
-  <!-- Subtle Exit Gallery Mode Floating Button -->
-  <button type="button" class="gallery-exit-btn" id="btnExitGallery" aria-label="الخروج من العرض السينمائي">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Exit Fullscreen Pill -->
+  <button type="button" class="gallery-exit-btn" id="btnExitGallery" aria-label="إظهار الأدوات">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="4 14 10 14 10 20" />
       <polyline points="20 10 14 10 14 4" />
       <line x1="14" y1="10" x2="21" y2="3" />
@@ -85,15 +83,38 @@
     <span>إظهار الأدوات</span>
   </button>
 
-  <!-- Collapsible Floating Studio Controls Panel -->
-  <aside class="studio-panel ui-chrome" id="studioPanel" aria-label="أدوات تخصيص زهرة التوليب">
-    <div class="panel-header">
-      <div class="panel-title-wrap">
-        <h2>أدوات المرسم</h2>
-        <span class="cultivar-badge" id="cultivarNameBadge">الملكي القرمزي</span>
-      </div>
-      <button type="button" class="panel-close-mobile" id="btnClosePanel" aria-label="إغلاق لوحة التحكم">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Mobile Bottom Quick Dock -->
+  <div class="mobile-dock ui-chrome" id="mobileDock" aria-label="اختيار سريع للون والتخصيص">
+    <div class="dock-swatches" id="mobileSwatches" role="radiogroup" aria-label="اللون">
+      <!-- Populated cleanly from Palettes in app.js -->
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" class="dock-customize-btn" id="btnOpenSheet" aria-label="فتح خيارات التخصيص">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="18" x2="20" y2="18" />
+        <circle cx="9" cy="6" r="2" fill="currentColor" />
+        <circle cx="15" cy="12" r="2" fill="currentColor" />
+        <circle cx="11" cy="18" r="2" fill="currentColor" />
+      </svg>
+      <span>تخصيص</span>
+    </button>
+  </div>
+
+  <!-- Mobile Bottom Sheet Scrim -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+
+  <!-- Inspector Panel (Desktop) / Bottom Sheet (Mobile) -->
+  <aside class="studio-panel ui-chrome" id="studioPanel" aria-label="خيارات التخصيص">
+    <div class="sheet-handle" id="sheetHandle" aria-hidden="true">
+      <span class="sheet-handle-bar"></span>
+    </div>
+
+    <div class="panel-header" id="panelHeader">
+      <h2>تخصيص</h2>
+      <button type="button" class="panel-close-mobile" id="btnClosePanel" aria-label="إغلاق">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
@@ -101,53 +122,49 @@
     </div>
 
     <div class="panel-body">
-      <!-- 1. Cultivar Pigments -->
+      <!-- 1. Color -->
       <section class="control-group">
-        <div class="group-header">
-          <span class="group-label">صنف التوليب واللون</span>
-          <span class="group-meta" id="cultivarShortMeta">5 أصناف هولندية</span>
-        </div>
-        <div class="swatch-grid" id="swatchGrid" role="radiogroup" aria-label="اختر صنف التوليب">
+        <span class="group-label">اللون</span>
+        <div class="swatch-grid" id="swatchGrid" role="radiogroup" aria-label="اختر اللون">
           <!-- Populated cleanly from Palettes in app.js -->
         </div>
       </section>
 
-      <!-- 2. Art Rendering Mode -->
+      <!-- 2. Style -->
       <section class="control-group">
-        <div class="group-header">
-          <span class="group-label">أسلوب الرسم الفني</span>
-        </div>
-        <div class="segmented" id="styleSegment" role="radiogroup" aria-label="أسلوب الرسم">
-          <button type="button" class="seg-btn is-active" data-style="realistic" aria-pressed="true">واقعي نباتي</button>
-          <button type="button" class="seg-btn" data-style="ink" aria-pressed="false">حبر وتخطيط</button>
-          <button type="button" class="seg-btn" data-style="luminous" aria-pressed="false">توهّج كريستالي</button>
+        <span class="group-label">النمط</span>
+        <div class="segmented" id="styleSegment" role="radiogroup" aria-label="نمط الرسم">
+          <button type="button" class="seg-btn is-active" data-style="realistic" aria-pressed="true">واقعي</button>
+          <button type="button" class="seg-btn" data-style="ink" aria-pressed="false">رسم حبر</button>
+          <button type="button" class="seg-btn" data-style="luminous" aria-pressed="false">مضيء</button>
         </div>
       </section>
 
-      <!-- 3. Arrangement & Backdrop -->
+      <!-- 3. Arrangement & Theme -->
       <section class="control-group two-col">
         <div class="sub-group">
           <span class="group-label">التكوين</span>
           <div class="segmented compact" id="arrangementSegment">
             <button type="button" class="seg-btn is-active" data-arrangement="single" aria-pressed="true">مفردة</button>
-            <button type="button" class="seg-btn" data-arrangement="bouquet" aria-pressed="false">باقة ×3</button>
+            <button type="button" class="seg-btn" data-arrangement="bouquet" aria-pressed="false">باقة</button>
           </div>
         </div>
 
         <div class="sub-group">
-          <span class="group-label">الخلفية</span>
+          <span class="group-label">المظهر</span>
           <div class="segmented compact" id="themeSegment">
-            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">ليلي</button>
-            <button type="button" class="seg-btn" data-theme="parchment" aria-pressed="false">ورق نباتي</button>
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">داكن</button>
+            <button type="button" class="seg-btn" data-theme="parchment" aria-pressed="false">فاتح</button>
           </div>
         </div>
       </section>
 
-      <!-- 4. Interactive Botanical Sliders -->
+      <!-- 4. Sliders -->
       <section class="control-group">
+        <span class="group-label">التحكم</span>
         <div class="slider-row">
           <div class="slider-header">
-            <label for="sliderBloom">درجة التفتّح</label>
+            <label for="sliderBloom">التفتّح</label>
             <span class="slider-val" id="valBloom">56%</span>
           </div>
           <input type="range" id="sliderBloom" min="0" max="100" value="56" />
@@ -155,45 +172,39 @@
 
         <div class="slider-row">
           <div class="slider-header">
-            <label for="sliderWind">نسيم الهواء</label>
+            <label for="sliderWind">الهواء</label>
             <span class="slider-val" id="valWind">55%</span>
           </div>
           <input type="range" id="sliderWind" min="0" max="100" value="55" />
         </div>
       </section>
 
-      <!-- 5. Artistic Detail Switches -->
+      <!-- 5. Realistic Sliding Toggle Switches -->
       <section class="control-group">
-        <div class="group-header">
-          <span class="group-label">تفاصيل اللوحة</span>
-        </div>
-        <div class="toggle-pills">
-          <button type="button" class="pill-toggle is-active" id="toggleDew" aria-pressed="true">
-            <span class="pill-dot"></span>
-            <span>قطرات الندى</span>
+        <span class="group-label">التفاصيل</span>
+        <div class="switch-list">
+          <button type="button" class="switch-row is-active" id="toggleDew" role="switch" aria-checked="true">
+            <span class="switch-label">الندى</span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
           </button>
-          <button type="button" class="pill-toggle" id="toggleGuides" aria-pressed="false">
-            <span class="pill-dot"></span>
-            <span>خطوط النسبة الذهبية</span>
+
+          <button type="button" class="switch-row" id="toggleGuides" role="switch" aria-checked="false">
+            <span class="switch-label">خطوط الرسم</span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
           </button>
-          <button type="button" class="pill-toggle is-active" id="toggleMotes" aria-pressed="true">
-            <span class="pill-dot"></span>
-            <span>ذرات الضوء</span>
+
+          <button type="button" class="switch-row is-active" id="toggleMotes" role="switch" aria-checked="true">
+            <span class="switch-label">تأثير الضوء</span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
           </button>
         </div>
       </section>
     </div>
   </aside>
 
-  <!-- Subtle Bottom-Right Interaction Whisper -->
-  <footer class="stage-hint ui-chrome" id="stageHint">
-    <span>انقر على اللوحة لنفحة تفتّح • حرّك المؤشر لتمايل الزهرة</span>
-  </footer>
-
-  <!-- Toast feedback on PNG export -->
+  <!-- Minimal Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Ordered classic scripts so index.html works seamlessly via both file:// and http:// -->
   <script src="js/palettes.js"></script>
   <script src="js/tulip-engine.js"></script>
   <script src="js/app.js"></script>

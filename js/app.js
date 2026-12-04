@@ -8,18 +8,17 @@
     const canvas = document.getElementById('tulipCanvas');
     const engine = new Studio.TulipEngine(canvas);
 
-    // Expose engine for debugging / inspection if needed
     Studio.engine = engine;
 
     // DOM References
     const body = document.body;
     const studioPanel = document.getElementById('studioPanel');
     const swatchGrid = document.getElementById('swatchGrid');
-    const cultivarLatin = document.getElementById('cultivarLatin');
-    const cultivarNameBadge = document.getElementById('cultivarNameBadge');
-    const phasePill = document.getElementById('phasePill');
-    const phaseText = document.getElementById('phaseText');
-    const phaseBarFill = document.getElementById('phaseBarFill');
+    const mobileSwatches = document.getElementById('mobileSwatches');
+    const cultivarLabel = document.getElementById('cultivarLabel');
+    const drawProgress = document.getElementById('drawProgress');
+    const drawPercent = document.getElementById('drawPercent');
+    const drawBarFill = document.getElementById('drawBarFill');
     const toast = document.getElementById('toast');
 
     const btnReplay = document.getElementById('btnReplay');
@@ -27,7 +26,11 @@
     const btnGallery = document.getElementById('btnGallery');
     const btnExitGallery = document.getElementById('btnExitGallery');
     const btnTogglePanel = document.getElementById('btnTogglePanel');
+    const btnOpenSheet = document.getElementById('btnOpenSheet');
     const btnClosePanel = document.getElementById('btnClosePanel');
+    const sheetBackdrop = document.getElementById('sheetBackdrop');
+    const sheetHandle = document.getElementById('sheetHandle');
+    const panelHeader = document.getElementById('panelHeader');
 
     const styleSegment = document.getElementById('styleSegment');
     const arrangementSegment = document.getElementById('arrangementSegment');
@@ -42,20 +45,14 @@
     const toggleGuides = document.getElementById('toggleGuides');
     const toggleMotes = document.getElementById('toggleMotes');
 
+    const isMobileViewport = () => global.innerWidth <= 840;
+
     // UI State
-    let isPanelOpen = global.innerWidth > 860;
+    let wasMobile = isMobileViewport();
+    let isPanelOpen = !wasMobile;
     let isGalleryMode = false;
     let preferredTheme = 'dark';
     let toastTimer = null;
-
-    // Short concise labels for the 5 cultivar swatches
-    const SHORT_NAMES = {
-      crimson: 'قرمزي',
-      rembrandt: 'رامبرانت',
-      golden: 'ذهبي',
-      twilight: 'شفق',
-      blush: 'فجر',
-    };
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -63,7 +60,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('is-visible');
-      }, 2800);
+      }, 2400);
     }
 
     function applyAccentFromCultivar(id) {
@@ -72,14 +69,9 @@
       const root = document.documentElement;
       const hex = c.uiAccent || c.swatch[1];
       const accentRgb = P.hexToRgb(hex);
-      const glow = P.rgba(accentRgb, 0.36);
-      const soft = P.rgba(accentRgb, 0.16);
       root.style.setProperty('--accent', hex);
-      root.style.setProperty('--accent-glow', glow);
-      root.style.setProperty('--accent-soft', soft);
-
-      cultivarLatin.textContent = c.botanical;
-      cultivarNameBadge.textContent = c.nameAr;
+      root.style.setProperty('--accent-soft', P.rgba(accentRgb, 0.16));
+      cultivarLabel.textContent = c.nameAr;
     }
 
     function syncBodyTheme() {
@@ -87,7 +79,6 @@
       body.dataset.theme = effectiveTheme;
       engine.setConfig({ theme: effectiveTheme });
 
-      // Update theme segmented active button visual
       themeSegment.querySelectorAll('.seg-btn').forEach((btn) => {
         const active = btn.dataset.theme === effectiveTheme;
         btn.classList.toggle('is-active', active);
@@ -95,50 +86,90 @@
       });
     }
 
-    function syncStageOpticalCenter() {
+    function syncStageLayout() {
+      const mobile = isMobileViewport();
       const wide = global.innerWidth > 960;
-      const shift = wide && isPanelOpen && !isGalleryMode ? 128 : 0;
-      engine.setConfig({ stageShiftX: shift });
+      const shift = wide && isPanelOpen && !isGalleryMode ? 124 : 0;
+      const bottomReserve = mobile && !isGalleryMode ? 76 : 0;
+      engine.setConfig({
+        stageShiftX: shift,
+        stageBottomReserve: bottomReserve,
+      });
     }
 
     function syncPanelVisibility() {
+      const mobile = isMobileViewport();
       studioPanel.classList.toggle('is-collapsed', !isPanelOpen);
       btnTogglePanel.classList.toggle('is-active', isPanelOpen);
       btnTogglePanel.setAttribute('aria-expanded', String(isPanelOpen));
-      syncStageOpticalCenter();
+      body.classList.toggle('sheet-open', mobile && isPanelOpen && !isGalleryMode);
+      syncStageLayout();
     }
 
     function setGalleryMode(enabled) {
       isGalleryMode = enabled;
+      if (enabled && isMobileViewport()) {
+        isPanelOpen = false;
+        syncPanelVisibility();
+      }
       body.classList.toggle('gallery-mode', enabled);
-      syncStageOpticalCenter();
+      syncStageLayout();
     }
 
-    // 1. Build Cultivar Swatch Buttons
+    function updateSliderVisual(slider, labelEl) {
+      const v = Number(slider.value);
+      labelEl.textContent = `${v}%`;
+      slider.style.setProperty('--pct', `${v}%`);
+    }
+
+    // 1. Build Desktop & Mobile Color Swatches
     function buildSwatches() {
       swatchGrid.innerHTML = '';
+      mobileSwatches.innerHTML = '';
+
       P.CULTIVAR_ORDER.forEach((id) => {
         const c = P.CULTIVARS[id];
+        const active = id === engine.config.cultivar;
+        const orbBg = `radial-gradient(circle at 32% 28%, ${c.swatch[2]}, ${c.swatch[1]} 54%, ${c.swatch[0]} 100%)`;
+
+        // Desktop / Sheet Swatch
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'swatch-btn' + (id === engine.config.cultivar ? ' is-active' : '');
+        btn.className = 'swatch-btn' + (active ? ' is-active' : '');
         btn.dataset.cultivar = id;
-        btn.title = `${c.nameAr} — ${c.botanical}`;
+        btn.title = c.nameAr;
         btn.setAttribute('role', 'radio');
-        btn.setAttribute('aria-checked', String(id === engine.config.cultivar));
+        btn.setAttribute('aria-checked', String(active));
 
         const orb = document.createElement('span');
         orb.className = 'swatch-orb';
-        orb.style.background = `radial-gradient(circle at 32% 28%, ${c.swatch[2]}, ${c.swatch[1]} 54%, ${c.swatch[0]} 100%)`;
+        orb.style.background = orbBg;
 
         const label = document.createElement('span');
         label.className = 'swatch-name';
-        label.textContent = SHORT_NAMES[id] || c.nameAr;
+        label.textContent = c.shortAr || c.nameAr;
 
         btn.appendChild(orb);
         btn.appendChild(label);
         btn.addEventListener('click', () => selectCultivar(id));
         swatchGrid.appendChild(btn);
+
+        // Mobile Quick-Dock Dot
+        const dotBtn = document.createElement('button');
+        dotBtn.type = 'button';
+        dotBtn.className = 'dock-swatch-btn' + (active ? ' is-active' : '');
+        dotBtn.dataset.cultivar = id;
+        dotBtn.setAttribute('role', 'radio');
+        dotBtn.setAttribute('aria-checked', String(active));
+        dotBtn.setAttribute('aria-label', c.nameAr);
+
+        const dot = document.createElement('span');
+        dot.className = 'dock-swatch-dot';
+        dot.style.background = orbBg;
+
+        dotBtn.appendChild(dot);
+        dotBtn.addEventListener('click', () => selectCultivar(id));
+        mobileSwatches.appendChild(dotBtn);
       });
     }
 
@@ -146,6 +177,11 @@
       engine.setCultivar(id);
       applyAccentFromCultivar(id);
       swatchGrid.querySelectorAll('.swatch-btn').forEach((btn) => {
+        const active = btn.dataset.cultivar === id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-checked', String(active));
+      });
+      mobileSwatches.querySelectorAll('.dock-swatch-btn').forEach((btn) => {
         const active = btn.dataset.cultivar === id;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-checked', String(active));
@@ -182,7 +218,6 @@
       const btn = e.target.closest('.seg-btn');
       if (!btn) return;
       preferredTheme = btn.dataset.theme;
-      // If user picks Parchment while in Luminous mode, smoothly return to Realistic mode so parchment shines
       if (preferredTheme === 'parchment' && engine.config.style === 'luminous') {
         engine.setConfig({ style: 'realistic' });
         styleSegment.querySelectorAll('.seg-btn').forEach((b) => {
@@ -194,36 +229,34 @@
       syncBodyTheme();
     });
 
-    // 3. Wire Botanical Sliders
+    // 3. Wire Sliders
     sliderBloom.addEventListener('input', () => {
-      const v = Number(sliderBloom.value);
-      valBloom.textContent = `${v}%`;
-      engine.setConfig({ bloom: v / 100 });
+      updateSliderVisual(sliderBloom, valBloom);
+      engine.setConfig({ bloom: Number(sliderBloom.value) / 100 });
     });
 
     sliderWind.addEventListener('input', () => {
-      const v = Number(sliderWind.value);
-      valWind.textContent = `${v}%`;
-      engine.setConfig({ wind: v / 100 });
+      updateSliderVisual(sliderWind, valWind);
+      engine.setConfig({ wind: Number(sliderWind.value) / 100 });
     });
 
-    // 4. Wire Detail Toggle Pills
-    function wireToggle(btn, key) {
+    // 4. Wire Sliding Toggle Switches
+    function wireSwitch(btn, key) {
       btn.addEventListener('click', () => {
         const next = !engine.config[key];
         engine.setConfig({ [key]: next });
         btn.classList.toggle('is-active', next);
-        btn.setAttribute('aria-pressed', String(next));
+        btn.setAttribute('aria-checked', String(next));
       });
     }
 
-    wireToggle(toggleDew, 'dewDrops');
-    wireToggle(toggleGuides, 'showGuides');
-    wireToggle(toggleMotes, 'showMotes');
+    wireSwitch(toggleDew, 'dewDrops');
+    wireSwitch(toggleGuides, 'showGuides');
+    wireSwitch(toggleMotes, 'showMotes');
 
-    // 5. Toolbar Actions
+    // 5. Toolbar & Sheet Actions
     btnReplay.addEventListener('click', () => {
-      phasePill.classList.remove('is-done');
+      drawProgress.classList.remove('is-hidden');
       engine.replayDrawing();
     });
 
@@ -231,16 +264,14 @@
       try {
         const dataUrl = engine.exportPNG();
         const link = document.createElement('a');
-        const cId = engine.config.cultivar;
-        const styleId = engine.config.style;
-        link.download = `tulip-${cId}-${styleId}.png`;
+        link.download = `tulip-${engine.config.cultivar}-${engine.config.style}.png`;
         link.href = dataUrl;
         document.body.appendChild(link);
         link.click();
         link.remove();
-        showToast('تم حفظ لوحة التوليب بدقة عالية (PNG)');
+        showToast('تم حفظ الصورة');
       } catch (err) {
-        showToast('تعذّر تصدير الصورة في هذا المتصفح');
+        showToast('تعذّر حفظ الصورة');
       }
     });
 
@@ -252,23 +283,74 @@
       syncPanelVisibility();
     });
 
+    btnOpenSheet.addEventListener('click', () => {
+      isPanelOpen = true;
+      syncPanelVisibility();
+    });
+
     btnClosePanel.addEventListener('click', () => {
       isPanelOpen = false;
       syncPanelVisibility();
     });
 
-    // 6. Live Drawing Phase HUD Callback
+    sheetBackdrop.addEventListener('click', () => {
+      isPanelOpen = false;
+      syncPanelVisibility();
+    });
+
+    // Swipe-down gesture to dismiss mobile bottom sheet
+    function attachSheetSwipe(el) {
+      let startY = 0;
+      let currentDy = 0;
+      let dragging = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (!isMobileViewport() || !isPanelOpen) return;
+        if (e.target.closest('button')) return;
+        dragging = true;
+        startY = e.clientY;
+        currentDy = 0;
+        studioPanel.style.transition = 'none';
+        if (el.setPointerCapture) {
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        currentDy = Math.max(0, e.clientY - startY);
+        studioPanel.style.transform = `translateY(${currentDy}px)`;
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        studioPanel.style.transition = '';
+        studioPanel.style.transform = '';
+        if (currentDy > 55) {
+          isPanelOpen = false;
+          syncPanelVisibility();
+        }
+      };
+
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    }
+
+    attachSheetSwipe(sheetHandle);
+    attachSheetSwipe(panelHeader);
+
+    // 6. Ephemeral Drawing Progress Callback
     engine.onPhaseChange = (info) => {
-      phaseText.textContent = info.label;
-      phaseBarFill.style.width = `${Math.round(info.progress * 100)}%`;
-      if (info.key === 'complete') {
-        phasePill.classList.add('is-done');
-      } else {
-        phasePill.classList.remove('is-done');
-      }
+      const pct = Math.round(info.progress * 100);
+      drawPercent.textContent = `${pct}%`;
+      drawBarFill.style.width = `${pct}%`;
+      drawProgress.classList.toggle('is-hidden', info.key === 'complete');
     };
 
-    // 7. Interactive Canvas Pointer Physics & Bloom Sparkle
+    // 7. Interactive Canvas Pointer Physics & Bloom Pulse
     canvas.addEventListener('pointermove', (e) => {
       const nx = (e.clientX / global.innerWidth) * 2 - 1;
       const ny = (e.clientY / global.innerHeight) * 2 - 1;
@@ -288,12 +370,17 @@
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const key = e.key.toLowerCase();
       if (key === 'r') {
-        phasePill.classList.remove('is-done');
+        drawProgress.classList.remove('is-hidden');
         engine.replayDrawing();
       } else if (key === 'g') {
         setGalleryMode(!isGalleryMode);
-      } else if (key === 'escape' && isGalleryMode) {
-        setGalleryMode(false);
+      } else if (key === 'escape') {
+        if (isGalleryMode) {
+          setGalleryMode(false);
+        } else if (isMobileViewport() && isPanelOpen) {
+          isPanelOpen = false;
+          syncPanelVisibility();
+        }
       } else if (key === 's' && !e.ctrlKey && !e.metaKey) {
         btnExport.click();
       } else if (key >= '1' && key <= '5') {
@@ -306,10 +393,17 @@
     // 9. Resize handling
     global.addEventListener('resize', () => {
       engine.resize();
-      syncStageOpticalCenter();
+      const nowMobile = isMobileViewport();
+      if (nowMobile !== wasMobile) {
+        wasMobile = nowMobile;
+        isPanelOpen = !nowMobile;
+        syncPanelVisibility();
+      } else {
+        syncStageLayout();
+      }
     });
 
-    // Apply optional URL query parameters (e.g. ?cultivar=rembrandt&style=ink&theme=parchment&bloom=88&arrangement=bouquet&instant=1)
+    // Optional URL query parameters (?cultivar=...&style=...&theme=...&bloom=...&arrangement=...&guides=1&sheet=1&instant=1)
     function applyUrlParams() {
       const params = new URLSearchParams(global.location.search);
       const qCultivar = params.get('cultivar');
@@ -350,7 +444,6 @@
       if (qBloom !== null && !Number.isNaN(Number(qBloom))) {
         const clamped = Math.max(0, Math.min(100, Math.round(Number(qBloom))));
         sliderBloom.value = String(clamped);
-        valBloom.textContent = `${clamped}%`;
         engine.setConfig({ bloom: clamped / 100 });
         engine.smoothBloom = clamped / 100;
       }
@@ -358,7 +451,11 @@
       if (params.get('guides') === '1') {
         engine.setConfig({ showGuides: true });
         toggleGuides.classList.add('is-active');
-        toggleGuides.setAttribute('aria-pressed', 'true');
+        toggleGuides.setAttribute('aria-checked', 'true');
+      }
+
+      if (params.get('sheet') === '1') {
+        isPanelOpen = true;
       }
 
       if (params.get('instant') === '1') {
@@ -366,10 +463,12 @@
       }
     }
 
-    // Initialize everything cleanly and start live drawing!
+    // Initialize everything cleanly
     applyUrlParams();
     buildSwatches();
     applyAccentFromCultivar(engine.config.cultivar);
+    updateSliderVisual(sliderBloom, valBloom);
+    updateSliderVisual(sliderWind, valWind);
     syncBodyTheme();
     syncPanelVisibility();
     engine.start();
